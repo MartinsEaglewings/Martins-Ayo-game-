@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="yo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayò Ọlọ́pọ́n - True Capture Edition</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #090611 0%, #120b20 100%);
+            --panel-bg: rgba(18, 11, 30, 0.85);
+            --gold-primary: linear-gradient(135deg, #ffe082 0%, #d4af37 50%, #aa7c11 100%);
+            --gold-solid: #d4af37;
+            --rose-gold: linear-gradient(135deg, #fca790 0%, #e07a5f 50%, #b85037 100%);
+            --text-light: #f5f0ff;
+            --text-dim: #9085a6;
+            --board-wood: linear-gradient(145deg, #221509, #0a0603);
+            --hole-shadow: inset 0 8px 16px rgba(0,0,0,0.95), inset 0 -2px 6px rgba(255,224,130,0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+        }
+
+        /* Modern High-Performance Marquee Container */
+        .marquee-wrapper {
+            width: 100%;
+            max-width: 700px;
+            overflow: hidden;
+            background: rgba(214, 175, 55, 0.05);
+            border-radius: 8px;
+            padding: 10px 0;
+            margin-bottom: 20px;
+            border-left: 3px solid #d4af37;
+            border-right: 3px solid #e07a5f;
+            display: flex;
+            align-items: center;
+        }
+
+        .marquee-content {
+            display: flex;
+            white-space: nowrap;
+            gap: 40px;
+            animation: marqueeTrack 10s linear infinite;
+        }
+
+        .marquee-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #ffe082, #d4af37, #fca790, #e07a5f, #ffe082);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 4s linear infinite;
+        }
+
+        @keyframes marqueeTrack {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gold-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            margin-top: 3px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--panel-bg);
+            border: 1px solid rgba(214, 175, 55, 0.12);
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 15px;
+        }
+
+        .player-card {
+            flex: 1;
+            padding: 10px 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .player-card.active.p1-card {
+            border-color: #d4af37;
+            background: rgba(214, 175, 55, 0.08);
+            box-shadow: 0 0 15px rgba(214, 175, 55, 0.1);
+        }
+
+        .player-card.active.p2-card {
+            border-color: #e07a5f;
+            background: rgba(224, 122, 95, 0.08);
+            box-shadow: 0 0 15px rgba(224, 122, 95, 0.1);
+        }
+
+        .player-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+        }
+
+        .score {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .p1-card .score { background: var(--gold-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .p2-card .score { background: var(--rose-gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .board-wrapper {
+            background: var(--board-wood);
+            padding: 25px 20px;
+            border-radius: 30px;
+            border: 4px solid #0f0904;
+            margin-bottom: 20px;
+        }
+
+        .ayo-board {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hole {
+            flex: 1;
+            aspect-ratio: 1;
+            background: #040301;
+            box-shadow: var(--hole-shadow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .hole:not(.empty):hover {
+            transform: scale(1.08);
+            box-shadow: var(--hole-shadow), 0 0 15px rgba(214, 175, 55, 0.25);
+        }
+
+        .seed-count {
+            font-size: 1.1rem;
+            font-weight: 700;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .p1-row .seed-count { color: #ffe082; }
+        .p2-row .seed-count { color: #fca790; }
+        .hole.empty .seed-count { opacity: 0.15; }
+
+        .seeds-container {
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            pointer-events: none;
+            opacity: 0.65;
+        }
+
+        .visual-seed {
+            background: radial-gradient(circle at 30% 30%, #f5d77f, #aa7c11);
+            border-radius: 50%;
+            width: 7px;
+            height: 7px;
+            margin: auto;
+        }
+
+        .p2-row .visual-seed {
+            background: radial-gradient(circle at 30% 30%, #fca790, #b85037);
+        }
+
+        .status-msg {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #d4af37;
+            min-height: 24px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .control-panel-btn {
+            background: transparent;
+            border: 1px solid rgba(214, 175, 55, 0.3);
+            color: #ffe082;
+            padding: 10px 30px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .control-panel-btn:hover {
+            background: var(--gold-primary);
+            color: #090611;
+            border-color: transparent;
+            box-shadow: 0 5px 15px rgba(214, 175, 55, 0.25);
+        }
+
+        .sowing-active {
+            transform: scale(1.3);
+            color: #ffffff !important;
+            text-shadow: 0 0 8px #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CSS-Powered Marquee Header -->
+    <div class="marquee-wrapper">
+        <div class="marquee-content">
+            <span class="marquee-text">Martins DeMatrix</span>
+            <span class="marquee-text">Martins DeMatrix</span>
+            <span class="marquee-text">Martins DeMatrix</span>
+            <span class="marquee-text">Martins DeMatrix</span>
+        </div>
+    </div>
+
+    <header>
+        <h1>Ayò Ọlọ́pọ́n</h1>
+        <div class="subtitle">Complete Open Board Strategy</div>
+    </header>
+
+    <div class="game-container">
+        <!-- Audio Deck Removed as Requested -->
+
+        <div class="scoreboard">
+            <div id="p2-card" class="player-card p2-card">
+                <span class="player-name">Player 2</span>
+                <span id="p2-score" class="score">0</span>
+            </div>
+            <div id="p1-card" class="player-card p1-card active">
+                <span class="player-name">Player 1</span>
+                <span id="p1-score" class="score">0</span>
+            </div>
+        </div>
+
+        <div class="board-wrapper">
+            <div class="ayo-board">
+                <!-- Row 2 -->
+                <div class="row p2-row">
+                    <div class="hole" data-index="11"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="10"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="9"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="8"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="7"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="6"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                </div>
+
+                <!-- Row 1 -->
+                <div class="row p1-row">
+                    <div class="hole" data-index="0"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="1"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="2"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="3"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="4"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                    <div class="hole" data-index="5"><div class="seeds-container"></div><span class="seed-count">4</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="status" class="status-msg">Player 1's turn - Choose any hole to sow!</div>
+
+        <div class="btn-container">
+            <button id="reset-btn" class="control-panel-btn">Reset Match</button>
+        </div>
+    </div>
+
+    <script>
+        let board = Array(12).fill(4);
+        let scores = { p1: 0, p2: 0 };
+        let currentPlayer = 1;
+        let isAnimating = false;
+        
+        // Setup Audio track background instance
+        const bgMusic = new Audio("Sebastian.m4a");
+        bgMusic.loop = true;
+        let audioInitialized = false;
+
+        const holesElements = document.querySelectorAll('.hole');
+        const statusMsg = document.getElementById('status');
+        const p1ScoreEl = document.getElementById('p1-score');
+        const p2ScoreEl = document.getElementById('p2-score');
+        const p1Card = document.getElementById('p1-card');
+        const p2Card = document.getElementById('p2-card');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Internal handler to safely fire up background audio on first genuine play context
+        function triggerFirstMoveAudio() {
+            if (!audioInitialized) {
+                bgMusic.play().then(() => {
+                    audioInitialized = true;
+                }).catch(err => {
+                    console.error("Autoplay browser safety flag raised:", err);
+                });
+            }
+        }
+
+        function initGame() {
+            board = Array(12).fill(4);
+            scores = { p1: 0, p2: 0 };
+            currentPlayer = 1;
+            isAnimating = false;
+            updateUI();
+            statusMsg.textContent = "Player 1's turn - Choose any hole to sow!";
+            p1Card.classList.add('active');
+            p2Card.classList.remove('active');
+        }
+
+        function updateUI() {
+            holesElements.forEach(hole => {
+                const idx = parseInt(hole.getAttribute('data-index'));
+                const count = board[idx];
+                const countEl = hole.querySelector('.seed-count');
+                if(countEl) countEl.textContent = count;
+                
+                if (count === 0) hole.classList.add('empty');
+                else hole.classList.remove('empty');
+
+                const container = hole.querySelector('.seeds-container');
+                if(container) {
+                    container.innerHTML = '';
+                    const renderCount = Math.min(count, 9);
+                    for(let i=0; i<renderCount; i++) {
+                        const seed = document.createElement('div');
+                        seed.className = 'visual-seed';
+                        container.appendChild(seed);
+                    }
+                }
+            });
+            p1ScoreEl.textContent = scores.p1;
+            p2ScoreEl.textContent = scores.p2;
+        }
+
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        async function playTurn(startIndex) {
+            if (isAnimating) return;
+            if (board[startIndex] === 0) return;
+
+            // Trigger the audio playback right on the first verified move interaction context
+            triggerFirstMoveAudio();
+
+            isAnimating = true;
+            let currentIndex = startIndex;
+
+            while (true) {
+                let seeds = board[currentIndex];
+                board[currentIndex] = 0;
+                updateUI();
+                
+                statusMsg.textContent = `Sowing seeds...`;
+
+                while (seeds > 0) {
+                    currentIndex = (currentIndex + 1) % 12;
+                    board[currentIndex]++;
+                    seeds--;
+                    
+                    const targetHole = document.querySelector(`[data-index="${currentIndex}"]`);
+                    if(targetHole) targetHole.classList.add('sowing-active');
+                    updateUI();
+                    await sleep(220);
+                    if(targetHole) targetHole.classList.remove('sowing-active');
+
+                    // MID-SOWING CAPTURE RULE (Jíjẹ)
+                    if (board[currentIndex] === 4) {
+                        board[currentIndex] = 0;
+                        if (currentPlayer === 1) scores.p1 += 4;
+                        else scores.p2 += 4;
+                        statusMsg.textContent = "Jíjẹ! 4 seeds collected mid-sow!";
+                        updateUI();
+                        await sleep(400);
+                    }
+                }
+
+                if (board[currentIndex] === 1 || board[currentIndex] === 0) {
+                    break;
+                }
+
+                statusMsg.textContent = "Ọmọ òkú! Continuing relay loop...";
+                await sleep(350);
+            }
+
+            const totalRemainingSeeds = board.reduce((a, b) => a + b, 0);
+            if (totalRemainingSeeds <= 4) {
+                board = Array(12).fill(0);
+                updateUI();
+
+                if (scores.p1 > scores.p2) statusMsg.textContent = `Ayò parí! Player 1 Wins (${scores.p1}-${scores.p2})!`;
+                else if (scores.p2 > scores.p1) statusMsg.textContent = `Ayò parí! Player 2 Wins (${scores.p2}-${scores.p1})!`;
+                else statusMsg.textContent = `Ayò parí! Match ended in a draw!`;
+                isAnimating = false;
+                return;
+            }
+
+            currentPlayer = currentPlayer === 1 ? 2 : 1;
+            if (currentPlayer === 1) {
+                p1Card.classList.add('active');
+                p2Card.classList.remove('active');
+                statusMsg.textContent = "Player 1's turn - Choose any hole";
+            } else {
+                p2Card.classList.add('active');
+                p1Card.classList.remove('active');
+                statusMsg.textContent = "Player 2's turn - Choose any hole";
+            }
+            isAnimating = false;
+        }
+
+        holesElements.forEach(hole => {
+            hole.addEventListener('click', () => {
+                const idx = parseInt(hole.getAttribute('data-index'));
+                playTurn(idx);
+            });
+        });
+
+        resetBtn.addEventListener('click', initGame);
+        initGame();
+    </script>
+</body>
+</html>
